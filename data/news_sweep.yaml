@@ -1,0 +1,260 @@
+sweep_id: 20261204T143000Z
+gw: 14
+generated_at: '2026-12-04T14:30:00Z'
+considered:
+- 1
+- 4
+- 6
+- 10
+- 11
+- 12
+- 13
+- 15
+- 18
+- 19
+- 22
+- 24
+- 26
+- 27
+- 29
+- 30
+- 31
+- 33
+- 35
+- 37
+- 38
+- 40
+- 44
+- 45
+- 48
+- 50
+- 51
+- 55
+- 56
+- 60
+- 61
+- 63
+- 66
+- 68
+- 72
+- 76
+- 77
+- 79
+- 80
+- 82
+- 83
+- 84
+- 86
+- 87
+- 89
+- 90
+- 99
+- 102
+- 103
+- 106
+- 107
+- 108
+- 109
+- 112
+- 115
+- 117
+- 118
+- 121
+- 124
+- 126
+- 127
+- 128
+- 130
+- 132
+- 133
+- 134
+- 137
+- 140
+- 141
+- 142
+- 143
+- 146
+- 147
+- 148
+- 150
+- 154
+- 156
+- 158
+- 160
+- 163
+- 165
+- 166
+- 168
+- 169
+- 200
+- 230
+- 234
+- 236
+- 248
+- 249
+- 250
+- 253
+- 255
+- 262
+- 263
+- 270
+- 272
+- 326
+- 327
+- 330
+- 333
+- 334
+- 341
+- 342
+- 343
+- 344
+- 346
+- 348
+- 350
+- 351
+- 352
+- 356
+- 358
+- 360
+- 362
+- 366
+- 367
+- 368
+- 370
+- 371
+- 372
+- 373
+- 374
+- 379
+- 380
+- 383
+- 390
+- 392
+- 394
+- 395
+- 397
+- 402
+- 404
+- 409
+- 411
+- 481
+- 494
+- 496
+- 497
+- 500
+- 502
+- 504
+- 505
+- 508
+- 509
+- 510
+- 511
+- 513
+- 514
+- 517
+- 518
+- 520
+- 524
+- 527
+- 528
+- 566
+- 579
+- 627
+overrides:
+- player_id: 13
+  name: Rice
+  tier: T1
+  p_start_override: 0.9
+  url: https://metro.co.uk/2026/12/04/declan-rice-injury-update-two-arsenal-stars-miss-tottenham-showdown-29835791
+  quote: There were no issues against Brentford and everyone was available to train
+    this morning (Arteta)
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 358
+  name: Kerkez
+  tier: T1
+  p_start_override: 0.9
+  url: https://www.liverpoolfc.com/news/injury-update-milos-kerkez-available-for-chelsea-clash
+  quote: Liverpool have no concerns regarding the fitness of Milos Kerkez ahead of
+    this weekend's trip to Chelsea.
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 330
+  name: Bogle
+  tier: T2
+  p_start_override: 0.8
+  url: https://leeds-live.co.uk/sport/leeds-united/leeds-united-predicted-xi-vs-35004814
+  quote: Daniel Farke could ring in a few changes to his line up with Jayden Bogle
+    back from suspension
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 106
+  name: Thiago
+  tier: T2
+  p_start_override: 0.8
+  url: https://fantasyfootballscout.co.uk/2026/12/04/fpl-gameweek-14-team-news-fridays-live-injury-updates-2
+  quote: the Bees do get a striker back in the shape of Igor Thiago, who returns from
+    a three-match suspension.
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 108
+  name: Wilson
+  tier: T2
+  p_start_override: 0.1
+  url: https://fantasyfootballscout.co.uk/2026/12/04/fpl-gameweek-14-team-news-fridays-live-injury-updates-2
+  quote: Callum Wilson will be out for weeks with the ankle injury he sustained in
+    Gameweek 12.
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 84
+  name: Collins
+  tier: T1
+  p_start_override: 0.0
+  url: https://fantasyfootballscout.co.uk/2026/12/04/fpl-gameweek-14-team-news-fridays-live-injury-updates-2
+  quote: Keith Andrews couldn't offer a return date on Hickey and Collins but confirmed
+    they too will be out for weeks.
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 90
+  name: Hickey
+  tier: T1
+  p_start_override: 0.0
+  url: https://fantasyfootballscout.co.uk/2026/12/04/fpl-gameweek-14-team-news-fridays-live-injury-updates-2
+  quote: Keith Andrews couldn't offer a return date on Hickey and Collins but confirmed
+    they too will be out for weeks.
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 165
+  name: João Pedro
+  tier: T2
+  p_start_override: 0.1
+  url: https://www.standard.co.uk/sport/football/chelsea-fc-xi-vs-liverpool-confirmed-team-news-predicted-lineup-injury-latest-2026-premier-league-b1307564.html
+  quote: 'Out: Joao Pedro, James, Lacroix, Hato'
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 12
+  name: Saka
+  tier: T1
+  p_start_override: 0.0
+  url: https://metro.co.uk/2026/12/04/declan-rice-injury-update-two-arsenal-stars-miss-tottenham-showdown-29835791
+  quote: still a few weeks away; not expected to be available until late December
+    (Arteta)
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 19
+  name: Zubimendi
+  tier: T1
+  p_start_override: 0.0
+  url: https://metro.co.uk/2026/12/04/declan-rice-injury-update-two-arsenal-stars-miss-tottenham-showdown-29835791
+  quote: Let's see if we can have him back next week (Arteta)
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
+- player_id: 379
+  name: Isak
+  tier: T3
+  p_start_override: 0.35
+  url: https://metro.co.uk/2026/12/04/andoni-iraola-gives-alexander-isak-injury-update-ahead-chelsea-vs-liverpool-29835519
+  quote: Andoni Iraola has hinted that Alexander Isak may not start Liverpool's clash
+    against Chelsea on Saturday.
+  retrieved_at: '2026-12-04T14:30:00Z'
+  until_gw: 14
