@@ -1053,3 +1053,48 @@ def test_live_pipeline_uses_multi_period_first_step_only_when_opted_in(monkeypat
     assert best is rolling
     assert options == [rolling]
     assert stats is None
+
+
+# --- team-news sweep: counterfactual run and audit log ---
+
+def _sweep_entry(p=0.0):
+    return {"p_start_override": p, "note": "ruled out", "source": "https://x.test/n",
+            "url": "https://x.test/n", "tier": "T1", "weight": 0.85, "origin": "sweep",
+            "checked_at": None, "stale": False}
+
+
+def test_sweep_run_writes_log_and_counterfactual(tmp_path):
+    from fpl.backtest import manifest, ledger
+    from fpl.data.news_log import read_counterfactual, read_log
+    meta = {"sweep_id": "S1", "considered": [5, 6], "superseded": []}
+    run(Config(rank_sims=0, budget=100.0), mode=1, from_event=1, root=tmp_path,
+        client=FakeClient(), news={5: _sweep_entry()}, sweep_meta=meta)
+    rows = {r["player_id"]: r for r in read_log(tmp_path, 1)}
+    assert set(rows) == {5, 6}
+    assert rows[5]["p_start_final"] < rows[5]["p_start_model"]
+    assert rows[6]["tier"] is None
+    version = manifest.entries(tmp_path, 1)[-1]["version"]
+    assert rows[5]["forecast_version"] == version
+    cf = read_counterfactual(tmp_path, 1, version)
+    assert cf is not None
+    r5 = cf[cf["player_id"] == 5].iloc[0]
+    assert r5["p_start_with"] < r5["p_start_without"]
+    # the ledger forecast is the WITH-sweep one: it is the forecast acted on
+    saved = pd.read_parquet(tmp_path / "predictions" / "versions" / f"gw1_{version}.parquet")
+    assert float(saved.loc[saved["player_id"] == 5, "p_start"].iloc[0]) == pytest.approx(
+        float(r5["p_start_with"]))
+
+
+def test_run_without_sweep_meta_writes_no_log(tmp_path):
+    run(Config(rank_sims=0, budget=100.0), mode=1, from_event=1, root=tmp_path,
+        client=FakeClient(), news={5: _sweep_entry()})
+    assert not (tmp_path / "news_log").exists()
+
+
+def test_sweep_meta_without_entries_logs_rows_but_no_counterfactual(tmp_path):
+    from fpl.data.news_log import read_log
+    meta = {"sweep_id": "S1", "considered": [5, 6], "superseded": []}
+    run(Config(rank_sims=0, budget=100.0), mode=1, from_event=1, root=tmp_path,
+        client=FakeClient(), news={}, sweep_meta=meta)
+    assert len(read_log(tmp_path, 1)) == 2
+    assert not list((tmp_path / "news_log").glob("counterfactual/*.parquet"))

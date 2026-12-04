@@ -6,6 +6,9 @@ risk:
 news:
   weight: 0.5
   max_age_hours: 48
+  # Automated team-news sweep (data/news_sweep.yaml): blend weight by evidence
+  # tier. A challenger until 8 gameweeks are scored -- see scripts/score_news.py.
+  sweep_weights: {T1: 0.85, T2: 0.6, T3: 0.3}
 model:
   form_half_life_gw: 3
   form_max_weight: 0.6

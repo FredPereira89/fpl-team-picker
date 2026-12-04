@@ -21,6 +21,10 @@ class Config:
     ownership_weight: float = 0.0
     news_weight: float = 0.5
     news_max_age_hours: int = 48
+    # Blend weight per evidence tier of the automated team-news sweep
+    # (data/news_sweep.yaml). Set here, never by the sweep file itself.
+    news_sweep_weights: dict = field(
+        default_factory=lambda: {"T1": 0.85, "T2": 0.6, "T3": 0.3})
     form_half_life_gw: float = 3.0
     form_max_weight: float = 0.6
     shrinkage_minutes: float = 900.0
@@ -109,6 +113,8 @@ def load_config(path: Path) -> Config:
         ownership_weight=float(risk.get("ownership_weight", d.ownership_weight)),
         news_weight=float(news.get("weight", d.news_weight)),
         news_max_age_hours=int(news.get("max_age_hours", d.news_max_age_hours)),
+        news_sweep_weights={str(k): float(v) for k, v in
+                            (news.get("sweep_weights") or d.news_sweep_weights).items()},
         form_half_life_gw=float(model.get("form_half_life_gw", d.form_half_life_gw)),
         form_max_weight=float(model.get("form_max_weight", d.form_max_weight)),
         shrinkage_minutes=float(model.get("shrinkage_minutes", d.shrinkage_minutes)),

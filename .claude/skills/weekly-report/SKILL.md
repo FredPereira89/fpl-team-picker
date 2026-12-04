@@ -45,3 +45,4 @@ Any injury/rotation/news uncertainty on players in the squad, with source.
 - Always surface uncertainty explicitly rather than presenting a guess as settled fact
 - Never phrase anything as already done — this is a recommendation for the user to apply manually in the FPL app, so use "recommend", "suggest", not "transferred" or "captained"
 - Keep it scannable — this is meant to be read in under a minute before a deadline
+- If the run printed the "Team-news sweep is a CHALLENGER" line, say so in the report, and name the players whose start probability the sweep changed

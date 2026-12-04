@@ -514,3 +514,51 @@ def test_a_team_short_of_eleven_is_left_alone():
     out = reconcile_team_starts(minutes, players)
     assert out["p_start"].sum() == pytest.approx(7.0)
     assert all(f == [] for f in out["flags"])
+
+
+# --- team-news sweep: a per-entry blend weight set by evidence tier ---
+
+def _p_start(news=None, pid=2):
+    return minutes_model(PLAYERS, CFG, news=news).set_index("player_id").loc[pid, "p_start"]
+
+
+def test_entry_weight_overrides_global_weight():
+    base = _p_start()
+    sweep = {2: {"p_start_override": 1.0, "weight": 0.85, "note": "x", "source": "u"}}
+    manual = {2: {"p_start_override": 1.0, "note": "x", "source": "u"}}
+    assert _p_start(sweep) == pytest.approx((1 - 0.85) * base + 0.85 * 1.0)
+    assert _p_start(manual) == pytest.approx(0.5 * base + 0.5 * 1.0)   # unchanged
+
+
+def test_zero_entry_weight_is_ignored():
+    base = _p_start()
+    news = {2: {"p_start_override": 1.0, "weight": 0.0, "note": "x", "source": "u"}}
+    assert _p_start(news) == pytest.approx(base)
+
+
+def test_entry_weight_works_when_the_global_news_weight_is_zero():
+    """news.weight governs manual notes; a sweep entry carries its own weight."""
+    cfg = Config(shrinkage_minutes=900, news_weight=0.0)
+    base = minutes_model(PLAYERS, cfg).set_index("player_id").loc[2, "p_start"]
+    news = {2: {"p_start_override": 1.0, "weight": 0.6, "note": "x", "source": "u"}}
+    out = minutes_model(PLAYERS, cfg, news=news).set_index("player_id").loc[2, "p_start"]
+    assert out == pytest.approx(0.4 * base + 0.6)
+
+
+def test_flag_names_the_tier_when_present():
+    news = {2: {"p_start_override": 1.0, "weight": 0.85, "tier": "T1", "note": "x",
+                "source": "u"}}
+    flags = minutes_model(PLAYERS, CFG, news=news).set_index("player_id").loc[2, "flags"]
+    assert any(f.startswith("Team news [T1]:") for f in flags)
+
+
+def test_sweep_start_cannot_lift_unavailable_player():
+    news = {3: {"p_start_override": 0.9, "weight": 0.85, "note": "x", "source": "u"}}
+    m = minutes_model(PLAYERS, CFG, news=news).set_index("player_id").loc[3]
+    assert m.p_start == 0.0 and m.e_minutes == 0.0
+
+
+def test_doubtful_player_sweep_respects_availability_cap():
+    news = {4: {"p_start_override": 0.9, "weight": 0.85, "note": "x", "source": "u"}}
+    m = minutes_model(PLAYERS, CFG, news=news).set_index("player_id").loc[4]
+    assert m.p_start <= 0.25 + 1e-9

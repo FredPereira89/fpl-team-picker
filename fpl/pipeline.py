@@ -569,10 +569,40 @@ def _choose_squad(xp, players, rates, minutes, tfx, cfg, from_event):
     return best, stats
 
 
+def _without_sweep(players, rates, tfx, cfg, from_event, news, current, rounds,
+                   minutes, xp):
+    """(minutes, xp, applied): the model as it would run with no sweep entries.
+
+    `applied` is False when the sweep contributed nothing, and then both frames
+    are the real run's own, so that case costs no second model run.
+    """
+    news = news or {}
+    kept = {k: v for k, v in news.items() if v.get("origin") != "sweep"}
+    if len(kept) == len(news):
+        return minutes, xp, False
+    minutes_without = minutes_model(players, cfg, news=kept, current=current, rounds=rounds)
+    xp_without = build_xp(players, rates, minutes_without, tfx, cfg, from_event)
+    return minutes_without, xp_without, True
+
+
+def _log_sweep(root, gw, version, sweep_meta, news, minutes, xp_raw, counterfactual):
+    from .data import news_log
+    minutes_without, xp_without, applied = counterfactual
+    news_log.write_log(root, gw, news_log.log_rows(
+        gw=gw, forecast_version=version, sweep_id=sweep_meta.get("sweep_id"),
+        considered=sweep_meta.get("considered", []), news=news,
+        superseded=sweep_meta.get("superseded", []),
+        minutes_with=minutes, minutes_without=minutes_without))
+    if applied:
+        news_log.write_counterfactual(root, gw, version, news_log.counterfactual_frame(
+            minutes, minutes_without, xp_raw, xp_without))
+
+
 def run(cfg: Config, mode: int, from_event: int, root: Path, client=None,
         news=None, current_squad=None, bank: float = 0.0, free_transfers: int = 1,
         progress=None, purchase_prices: dict[int, float] | None = None,
-        chip_events: list[dict] | None = None, first_event: int = 1):
+        chip_events: list[dict] | None = None, first_event: int = 1,
+        sweep_meta: dict | None = None):
     root = Path(root)
     client = client or FplClient(Cache(root / "cache"), ttl_hours=cfg.cache_ttl_hours,
                                  fetch_workers=cfg.fetch_workers,
@@ -665,6 +695,14 @@ def run(cfg: Config, mode: int, from_event: int, root: Path, client=None,
     rates = blended_rates(players, current, cfg, rounds=rounds)
     minutes = minutes_model(players, cfg, news=news, current=current, rounds=rounds)
     xp = build_xp(players, rates, minutes, tfx, cfg, from_event)
+    # With a team-news sweep in play, the same model again without the sweep's
+    # entries: the counterfactual that lets the sweep be proved or dropped.
+    # Taken before calibration so both arms are compared on the raw model.
+    counterfactual = (_without_sweep(players, rates, tfx, cfg, from_event, news,
+                                     current, rounds, minutes, xp)
+                      if sweep_meta is not None else None)
+
+    xp_raw = xp
 
     # Recalibrate per position against gameweeks already scored. Position is
     # the axis that matters: a GLOBAL affine correction cannot change any pick,
@@ -698,10 +736,13 @@ def run(cfg: Config, mode: int, from_event: int, root: Path, client=None,
         deadline=deadline, final_through=checked_through,
         sources=client.source_summary() if hasattr(client, "source_summary") else {},
         news=news or {}, config=asdict(cfg) if is_dataclass(cfg) else dict(cfg))
-    save_predictions(xp, from_event, root, cfg=cfg,
-                     sources=client.source_summary()
-                     if hasattr(client, "source_summary") else {},
-                     deadline=deadline, snapshot=snapshot)
+    saved = save_predictions(xp, from_event, root, cfg=cfg,
+                             sources=client.source_summary()
+                             if hasattr(client, "source_summary") else {},
+                             deadline=deadline, snapshot=snapshot)
+    if counterfactual is not None:
+        _log_sweep(root, from_event, Path(saved).stem.split("_", 1)[1], sweep_meta,
+                   news or {}, minutes, xp_raw, counterfactual)
 
     # actual_mode reflects which branch genuinely ran, not the caller's
     # request -- Mode 2 needs a current_squad to transfer from, and nothing

@@ -278,10 +278,14 @@ def minutes_model(players: pd.DataFrame, cfg, news: dict[int, dict] | None = Non
         # impossible state p_start > p_play, which the simulator resolved by
         # starting him far more often than the doubt allowed.
         override = news.get(int(p["player_id"]))
-        if override and cfg.news_weight > 0 and availability > 0:
-            w = float(cfg.news_weight) * override_trust(override, cfg)
+        # A sweep entry carries its own weight (set by evidence tier in config);
+        # a hand-written override has none and keeps the global news weight.
+        base_weight = float(override.get("weight", cfg.news_weight)) if override else 0.0
+        if override and base_weight > 0 and availability > 0:
+            w = base_weight * override_trust(override, cfg)
             p_start = (1 - w) * p_start + w * float(override["p_start_override"])
-            note = f"Team news: {override['note']} (source: {override['source']})"
+            tier = f" [{override['tier']}]" if override.get("tier") else ""
+            note = f"Team news{tier}: {override['note']} (source: {override['source']})"
             if override.get("stale"):
                 note += (f" — STALE, last checked {override.get('checked_at') or 'never'}; "
                          f"applied at {w:.2f} weight and fading")

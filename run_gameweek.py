@@ -7,10 +7,13 @@ import argparse
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 from fpl.cli import resolve_current_squad, record_transfers
 from fpl.config import load_config
 from fpl.data.cache import Cache
 from fpl.data.client import FplClient, FreshDataError
+from fpl.data.news_sweep import apply_sweep
 from fpl.data.overrides import load_overrides
 from fpl.optimize.transfers import bank_after
 from fpl.pipeline import run
@@ -72,6 +75,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, default=ROOT / "config.yaml")
     ap.add_argument("--overrides", type=Path, default=ROOT / "data" / "overrides.yaml",
                     help="team-news p_start overrides (see fpl/data/overrides.py)")
+    ap.add_argument("--news-sweep", type=Path, default=ROOT / "data" / "news_sweep.yaml",
+                    help="automated team-news sweep written by the team-news-sweep "
+                         "skill (see fpl/data/news_sweep.py); manual overrides win")
+    ap.add_argument("--no-news-sweep", action="store_true",
+                    help="ignore the sweep file for this run")
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
@@ -125,6 +133,22 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Override: player {pid} p_start -> {o['p_start_override']} "
               f"(blended at news.weight={cfg.news_weight}) — {o['note']}")
 
+    # Absent file: nothing here touches the client, so a run without a sweep is
+    # exactly what it was before. A sweep problem never stops a live run.
+    sweep_meta = None
+    if not args.no_news_sweep and args.news_sweep.exists():
+        try:
+            elements = client.bootstrap().get("elements", [])
+            players = pd.DataFrame({"player_id": [int(e["id"]) for e in elements],
+                                    "status": [str(e.get("status", "a")) for e in elements]})
+            news, sweep_meta, lines = apply_sweep(
+                args.news_sweep, args.gw, players, cfg.news_sweep_weights, news,
+                max_age_hours=cfg.news_max_age_hours)
+        except Exception as exc:
+            lines = [f"WARNING: team-news sweep ignored — {type(exc).__name__}: {exc}"]
+        for line in lines:
+            print(line)
+
     # The forecast the manager DECIDED on is the one on file BEFORE this run
     # writes its own. A confirmation re-runs the whole pipeline, and that new
     # forecast would otherwise be the newest pre-deadline version and get
@@ -137,7 +161,8 @@ def main(argv: list[str] | None = None) -> int:
         rec, xp = run(cfg, mode=args.mode, from_event=args.gw, root=data_root, client=client,
                       current_squad=current_squad, bank=bank, free_transfers=free_transfers,
                       news=news, progress=progress, purchase_prices=purchase_prices,
-                      chip_events=chip_events, first_event=first_event)
+                      chip_events=chip_events, first_event=first_event,
+                      sweep_meta=sweep_meta)
     except FreshDataError as exc:
         print(f"Fresh FPL refresh failed: {exc}", file=sys.stderr)
         return 1

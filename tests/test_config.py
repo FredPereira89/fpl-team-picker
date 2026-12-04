@@ -206,3 +206,11 @@ def test_fetch_settings_default_when_absent(tmp_path):
     cfg = load_config(path)
     assert cfg.fetch_workers == 4
     assert cfg.fetch_rate_per_s == 5.0
+
+
+def test_news_sweep_weights_parse_and_default(tmp_path):
+    p = tmp_path / "config.yaml"
+    p.write_text("news: {weight: 0.5, sweep_weights: {T1: 0.9, T2: 0.5, T3: 0.2}}\n")
+    assert load_config(p).news_sweep_weights == {"T1": 0.9, "T2": 0.5, "T3": 0.2}
+    p.write_text("news: {weight: 0.5}\n")
+    assert load_config(p).news_sweep_weights == {"T1": 0.85, "T2": 0.6, "T3": 0.3}
