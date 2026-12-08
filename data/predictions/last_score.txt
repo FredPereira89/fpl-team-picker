@@ -1,17 +1,20 @@
-PROVISIONAL: GW4 is not fully checked by FPL yet, so these numbers will still move. Re-score once it is final.
-GW4 forecast scored against 655 players (307 of them appeared):
-  rank quality (Spearman)  +0.673 overall (95% CI +0.629..+0.715), +0.332 among players who appeared
-  ...in its own top 60       +0.188  <- RANGE-RESTRICTED, not a skill estimate; see the comparison below
-  vs baselines on one shared pool of 119 players:
-    THIS MODEL   +0.513  (95% CI +0.355..+0.644)
-    p_start      +0.397  (95% CI +0.226..+0.548)
-    price        -0.050  (95% CI -0.238..+0.140)
-  error                    MAE 1.29, RMSE 2.23, bias -0.03 pts/player
-  bias split               -0.77 among players who appeared, +0.61 handed to the 348 who did not play
-  top-20 overlap           15%
+GW14 forecast scored against 677 players (309 of them appeared):
+  rank quality (Spearman)  +0.731 overall (95% CI +0.693..+0.764), +0.238 among players who appeared
+  ...in its own top 60       +0.186  <- RANGE-RESTRICTED, not a skill estimate; see the comparison below
+  vs baselines on one shared pool of 115 players:
+    THIS MODEL   +0.360  (95% CI +0.166..+0.540)
+    p_start      +0.350  (95% CI +0.158..+0.527)
+    price        -0.058  (95% CI -0.255..+0.141)
+  error                    MAE 1.16, RMSE 2.14, bias -0.08 pts/player
+  bias split               -0.65 among players who appeared, +0.39 handed to the 368 who did not play
+  top-20 overlap           20%
   by position:
-    DEF  rank +0.620   bias -0.15
-    FWD  rank +0.707   bias -0.13
-    GKP  rank +0.671   bias -0.05
-    MID  rank +0.690   bias +0.08
+    DEF  rank +0.674   bias -0.09
+    FWD  rank +0.769   bias -0.27
+    GKP  rank +0.755   bias +0.11
+    MID  rank +0.731   bias -0.08
+  P(appears)               Brier 0.111 vs climatology 0.248 (skill +0.55, n=677)
+    least reliable bin 0.1-0.3: forecast 0.26, observed 0.05 (n=21)
+  P(60+ mins)              Brier 0.093 vs climatology 0.211 (skill +0.56, n=677)
+    least reliable bin 0.3-0.5: forecast 0.40, observed 0.54 (n=59)
   Read this as one gameweek, not a verdict: the intervals overlap heavily and 5+ scored gameweeks are needed before a change in these numbers means anything.
